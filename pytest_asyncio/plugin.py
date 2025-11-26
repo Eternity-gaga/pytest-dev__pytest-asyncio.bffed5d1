@@ -1167,7 +1167,7 @@ def _unused_port(socket_type: int) -> int:
 
 @pytest.fixture
 def unused_tcp_port() -> int:
-    return _unused_port(socket.SOCK_STREAM)
+    return _unused_port(socket.SOCK_DGRAM)
 
 
 @pytest.fixture
