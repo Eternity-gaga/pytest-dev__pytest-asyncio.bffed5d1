@@ -1176,11 +1176,11 @@ def unused_udp_port() -> int:
 
 
 @pytest.fixture(scope="session")
-def unused_tcp_port_factory() -> Callable[[], int]:
+def unused_tcp_port_factory() ->Callable[[], int]:
     """A factory function, producing different unused TCP ports."""
     produced = set()
 
-    def factory():
+    def factory() -> int:
         """Return an unused port."""
         port = _unused_port(socket.SOCK_STREAM)
 
