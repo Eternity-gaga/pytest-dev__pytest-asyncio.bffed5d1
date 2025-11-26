@@ -167,11 +167,11 @@ def _is_asyncio_fixture_function(obj: Any) -> bool:
 
 
 def _make_asyncio_fixture_function(obj: Any, loop_scope: _ScopeName | None) -> None:
-    if hasattr(obj, "__func__"):
-        # instance method, check the function object
-        obj = obj.__func__
-    obj._force_asyncio_fixture = True
-    obj._loop_scope = loop_scope
+    """Mark a fixture function as an asyncio fixture and store its loop scope."""
+    obj = getattr(obj, "__func__", obj)  # Handle instance methods
+    obj._force_asyncio_fixture = True  # Mark as asyncio fixture
+    if loop_scope is not None:
+        obj._loop_scope = loop_scope  # Store loop scope if provided
 
 
 def _is_coroutine_or_asyncgen(obj: Any) -> bool:
