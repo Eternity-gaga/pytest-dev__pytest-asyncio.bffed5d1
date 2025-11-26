@@ -1172,7 +1172,7 @@ def unused_tcp_port() -> int:
 
 @pytest.fixture
 def unused_udp_port() -> int:
-    return _unused_port(socket.SOCK_DGRAM)
+    return _unused_port(socket.SOCK_STREAM)
 
 
 @pytest.fixture(scope="session")
