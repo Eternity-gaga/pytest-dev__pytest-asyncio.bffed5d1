@@ -1003,36 +1003,17 @@ def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
     return None
 
 
-def wrap_in_sync(
-    func: Callable[..., Awaitable[Any]],
-):
+def wrap_in_sync(func: Callable[..., Awaitable[Any]]):
     """
     Return a sync wrapper around an async function executing it in the
     current event loop.
     """
-    # if the function is already wrapped, we rewrap using the original one
-    # not using __wrapped__ because the original function may already be
-    # a wrapped one
-    raw_func = getattr(func, "_raw_test_func", None)
-    if raw_func is not None:
-        func = raw_func
-
     @functools.wraps(func)
     def inner(*args, **kwargs):
         coro = func(*args, **kwargs)
-        _loop = _get_event_loop_no_warn()
-        task = asyncio.ensure_future(coro, loop=_loop)
-        try:
-            _loop.run_until_complete(task)
-        except BaseException:
-            # run_until_complete doesn't get the result from exceptions
-            # that are not subclasses of `Exception`. Consume all
-            # exceptions to prevent asyncio's warning from logging.
-            if task.done() and not task.cancelled():
-                task.exception()
-            raise
+        loop = asyncio.get_event_loop()
+        return loop.run_until_complete(coro)
 
-    inner._raw_test_func = func  # type: ignore[attr-defined]
     return inner
 
 
