@@ -185,10 +185,10 @@ def _get_asyncio_mode(config: Config) -> Mode:
     try:
         return Mode(val)
     except ValueError as e:
-        modes = ", ".join(m.value for m in Mode)
         raise pytest.UsageError(
             f"{val!r} is not a valid asyncio_mode. Valid modes: {modes}."
         ) from e
+        modes = ", ".join(m.value for m in Mode)
 
 
 _DEFAULT_FIXTURE_LOOP_SCOPE_UNSET = """\
