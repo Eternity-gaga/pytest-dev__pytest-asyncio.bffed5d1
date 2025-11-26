@@ -174,7 +174,8 @@ def _make_asyncio_fixture_function(obj: Any, loop_scope: _ScopeName | None) -> N
     obj._loop_scope = loop_scope
 
 
-def _is_coroutine_or_asyncgen(obj: Any) -> bool:
+def _is_coroutine_or_asyncgen(obj: Any) ->bool:
+    """Return True if obj is a coroutine function or an async generator function."""
     return inspect.iscoroutinefunction(obj) or inspect.isasyncgenfunction(obj)
 
 
