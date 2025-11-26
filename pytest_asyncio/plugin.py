@@ -110,20 +110,50 @@ def pytest_addoption(parser: Parser, pluginmanager: PytestPluginManager) -> None
 
 
 @overload
-def fixture(
-    fixture_function: FixtureFunction,
-    *,
-    scope: _ScopeName | Callable[[str, Config], _ScopeName] = ...,
-    loop_scope: _ScopeName | None = ...,
-    params: Iterable[object] | None = ...,
-    autouse: bool = ...,
-    ids: (
-        Iterable[str | float | int | bool | None]
-        | Callable[[Any], object | None]
-        | None
-    ) = ...,
-    name: str | None = ...,
-) -> FixtureFunction: ...
+def fixture(fixture_function: FixtureFunction, *, scope: (_ScopeName |
+    Callable[[str, Config], _ScopeName])=..., loop_scope: (_ScopeName |
+    None)=..., params: (Iterable[object] | None)=..., autouse: bool=...,
+    ids: (Iterable[str | float | int | bool | None] | Callable[[Any], 
+    object | None] | None)=..., name: (str | None)=...) ->FixtureFunction:
+    """Decorator to mark a fixture function as an asyncio fixture.
+
+    Args:
+        fixture_function: The fixture function to decorate.
+        scope: The scope of the fixture.
+        loop_scope: The scope of the event loop used by the fixture.
+        params: Optional list of parameters which will cause multiple invocations
+            of the fixture function.
+        autouse: If True, the fixture will be used automatically by tests.
+        ids: List of string ids each corresponding to the params so that they are
+            part of the test id.
+        name: The name of the fixture.
+
+    Returns:
+        The decorated fixture function.
+    """
+    if fixture_function is not None:
+        _make_asyncio_fixture_function(fixture_function, loop_scope)
+        return pytest.fixture(
+            fixture_function,
+            scope=scope,
+            params=params,
+            autouse=autouse,
+            ids=ids,
+            name=name,
+        )
+
+    def decorator(f: FixtureFunction) -> FixtureFunction:
+        return fixture(
+            f,
+            scope=scope,
+            loop_scope=loop_scope,
+            params=params,
+            autouse=autouse,
+            ids=ids,
+            name=name,
+        )
+
+    return decorator
 
 
 @overload
