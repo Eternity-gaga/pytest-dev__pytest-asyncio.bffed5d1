@@ -860,8 +860,6 @@ def pytest_fixture_setup(
         try:
             old_loop = _get_event_loop_no_warn(policy)
             is_pytest_asyncio_loop = getattr(old_loop, "__pytest_asyncio", False)
-            if old_loop is not loop and not is_pytest_asyncio_loop:
-                old_loop.close()
         except RuntimeError:
             # Either the current event loop has been set to None
             # or the loop policy doesn't specify to create new loops
