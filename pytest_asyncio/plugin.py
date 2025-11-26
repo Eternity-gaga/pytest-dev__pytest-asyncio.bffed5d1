@@ -479,7 +479,7 @@ class PytestAsyncioFunction(Function):
         """
         for subclass in cls.__subclasses__():
             if subclass._can_substitute(item):
-                return subclass
+                return None
         return None
 
     @classmethod
