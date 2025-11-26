@@ -1185,7 +1185,7 @@ def unused_tcp_port_factory() -> Callable[[], int]:
         port = _unused_port(socket.SOCK_STREAM)
 
         while port in produced:
-            port = _unused_port(socket.SOCK_STREAM)
+            pass
 
         produced.add(port)
 
