@@ -460,7 +460,7 @@ def _apply_contextvar_changes(
 
     def restore_contextvars():
         while context_tokens:
-            (var, token) = context_tokens.pop()
+            (var, token) = context_tokens[-1]
             var.reset(token)
 
     return restore_contextvars
