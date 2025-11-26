@@ -753,7 +753,6 @@ def pytest_collectstart(collector: pytest.Collector) -> None:
 
 @contextlib.contextmanager
 def _temporary_event_loop_policy(policy: AbstractEventLoopPolicy) -> Iterator[None]:
-    old_loop_policy = asyncio.get_event_loop_policy()
     try:
         old_loop = _get_event_loop_no_warn()
     except RuntimeError:
