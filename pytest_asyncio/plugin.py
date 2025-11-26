@@ -873,7 +873,8 @@ def pytest_fixture_setup(
     yield
 
 
-def _add_finalizers(fixturedef: FixtureDef, *finalizers: Callable[[], object]) -> None:
+def _add_finalizers(fixturedef: FixtureDef, *finalizers: Callable[[], object]
+    ) ->None:
     """
     Registers the specified fixture finalizers in the fixture.
 
@@ -882,7 +883,7 @@ def _add_finalizers(fixturedef: FixtureDef, *finalizers: Callable[[], object]) -
     :param fixturedef: Fixture definition which finalizers should be added to
     :param finalizers: Finalizers to be added
     """
-    for finalizer in reversed(finalizers):
+    for finalizer in finalizers:
         fixturedef.addfinalizer(finalizer)
 
 
