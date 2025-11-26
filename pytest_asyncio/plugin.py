@@ -156,7 +156,9 @@ def fixture(
 
         @functools.wraps(fixture)
         def inner(fixture_function: FixtureFunction) -> FixtureFunction:
-            return fixture(fixture_function, loop_scope=loop_scope, **kwargs)
+            """Mark the given fixture function as an asyncio fixture and apply pytest fixture decorator"""
+            _make_asyncio_fixture_function(fixture_function, loop_scope)
+            return pytest.fixture(fixture_function, **kwargs)
 
         return inner
 
