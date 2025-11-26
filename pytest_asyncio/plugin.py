@@ -917,14 +917,7 @@ def _close_event_loop() -> None:
 
 def _restore_event_loop_policy(previous_policy) -> Callable[[], None]:
     def _restore_policy():
-        # Close any event loop associated with the old loop policy
-        # to avoid ResourceWarnings in the _provide_clean_event_loop finalizer
-        try:
-            loop = _get_event_loop_no_warn(previous_policy)
-        except RuntimeError:
-            loop = None
-        if loop:
-            loop.close()
+        """Restore the previous event loop policy"""
         asyncio.set_event_loop_policy(previous_policy)
 
     return _restore_policy
