@@ -340,7 +340,6 @@ def _wrap_asyncgen_fixture(fixturedef: FixtureDef) -> None:
                     pass
                 else:
                     msg = "Async generator fixture didn't stop."
-                    msg += "Yield only once."
                     raise ValueError(msg)
 
             task = _create_task_in_context(event_loop, async_finalizer(), context)
