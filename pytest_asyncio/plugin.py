@@ -161,8 +161,11 @@ def fixture(
         return inner
 
 
-def _is_asyncio_fixture_function(obj: Any) -> bool:
-    obj = getattr(obj, "__func__", obj)  # instance method maybe?
+def _is_asyncio_fixture_function(obj: Any) ->bool:
+    """Check if the given object is marked as an asyncio fixture function."""
+    if hasattr(obj, "__func__"):
+        # Handle instance methods by checking the underlying function
+        obj = obj.__func__
     return getattr(obj, "_force_asyncio_fixture", False)
 
 
