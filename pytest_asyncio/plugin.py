@@ -1172,6 +1172,7 @@ def unused_tcp_port() -> int:
 
 @pytest.fixture
 def unused_udp_port() -> int:
+    """Return a random unused UDP port on localhost."""
     return _unused_port(socket.SOCK_DGRAM)
 
 
