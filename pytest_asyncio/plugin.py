@@ -833,11 +833,6 @@ def pytest_fixture_setup(
 ) -> Generator[None, pluggy.Result, None]:
     """Adjust the event loop policy when an event loop is produced."""
     if fixturedef.argname == "event_loop":
-        # The use of a fixture finalizer is preferred over the
-        # pytest_fixture_post_finalizer hook. The fixture finalizer is invoked once
-        # for each fixture, whereas the hook may be invoked multiple times for
-        # any specific fixture.
-        # see https://github.com/pytest-dev/pytest/issues/5848
         _add_finalizers(
             fixturedef,
             _close_event_loop,
@@ -846,8 +841,15 @@ def pytest_fixture_setup(
         )
         outcome = yield
         loop: asyncio.AbstractEventLoop = outcome.get_result()
-        # Weird behavior was observed when checking for an attribute of FixtureDef.func
-        # Instead, we now check for a special attribute of the returned event loop
+        policy = asyncio.get_event_loop_policy()
+        try:
+            old_loop = _get_event_loop_no_warn(policy)
+            is_pytest_asyncio_loop = getattr(old_loop, "__pytest_asyncio", False)
+            if old_loop is not loop and not is_pytest_asyncio_loop:
+                old_loop.close()
+        except RuntimeError:
+            pass
+        policy.set_event_loop(loop)
         fixture_filename = inspect.getsourcefile(fixturedef.func)
         if not getattr(loop, "__original_fixture_loop", False):
             _, fixture_line_number = inspect.getsourcelines(fixturedef.func)
@@ -856,18 +858,6 @@ def pytest_fixture_setup(
                 % (fixture_filename, fixture_line_number),
                 DeprecationWarning,
             )
-        policy = asyncio.get_event_loop_policy()
-        try:
-            old_loop = _get_event_loop_no_warn(policy)
-            is_pytest_asyncio_loop = getattr(old_loop, "__pytest_asyncio", False)
-            if old_loop is not loop and not is_pytest_asyncio_loop:
-                old_loop.close()
-        except RuntimeError:
-            # Either the current event loop has been set to None
-            # or the loop policy doesn't specify to create new loops
-            # or we're not in the main thread
-            pass
-        policy.set_event_loop(loop)
         return
 
     yield
