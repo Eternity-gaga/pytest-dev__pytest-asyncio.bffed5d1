@@ -446,7 +446,7 @@ def _apply_contextvar_changes(
     context_tokens = []
     for var in context:
         try:
-            if var.get() is context.get(var):
+            if context.get(var) is var.get():
                 # This variable is not modified, so leave it as-is.
                 continue
         except LookupError:
