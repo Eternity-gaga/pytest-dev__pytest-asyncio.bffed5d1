@@ -1062,7 +1062,7 @@ def pytest_runtest_setup(item: pytest.Item) -> None:
     if event_loop_fixture_id not in fixturenames:
         fixturenames.append(event_loop_fixture_id)
     obj = getattr(item, "obj", None)
-    if not getattr(obj, "hypothesis", False) and getattr(
+    if getattr(obj, "hypothesis", False) and not getattr(
         obj, "is_hypothesis_test", False
     ):
         pytest.fail(
