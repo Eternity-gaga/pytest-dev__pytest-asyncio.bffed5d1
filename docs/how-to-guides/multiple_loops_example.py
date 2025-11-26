@@ -5,7 +5,8 @@ import pytest
 
 
 class CustomEventLoopPolicy(DefaultEventLoopPolicy):
-    pass
+    def new_event_loop(self):
+        return None
 
 
 @pytest.fixture(
