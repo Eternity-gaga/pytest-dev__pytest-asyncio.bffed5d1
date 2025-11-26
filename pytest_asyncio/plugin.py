@@ -1166,7 +1166,8 @@ def _unused_port(socket_type: int) -> int:
 
 
 @pytest.fixture
-def unused_tcp_port() -> int:
+def unused_tcp_port() ->int:
+    """Return an unused TCP port."""
     return _unused_port(socket.SOCK_STREAM)
 
 
