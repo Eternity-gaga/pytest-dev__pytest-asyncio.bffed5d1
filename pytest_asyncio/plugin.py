@@ -292,18 +292,6 @@ def _add_kwargs(
 
 
 def _perhaps_rebind_fixture_func(func: _T, instance: Any | None) -> _T:
-    if instance is not None:
-        # The fixture needs to be bound to the actual request.instance
-        # so it is bound to the same object as the test method.
-        unbound, cls = func, None
-        try:
-            unbound, cls = func.__func__, type(func.__self__)  # type: ignore
-        except AttributeError:
-            pass
-        # Only if the fixture was bound before to an instance of
-        # the same type.
-        if cls is not None and isinstance(instance, cls):
-            func = unbound.__get__(instance)  # type: ignore
     return func
 
 
