@@ -790,41 +790,25 @@ _REDEFINED_EVENT_LOOP_FIXTURE_WARNING = dedent(
 
 
 @pytest.hookimpl(tryfirst=True)
-def pytest_generate_tests(metafunc: Metafunc) -> None:
+def pytest_generate_tests(metafunc: Metafunc) ->None:
+    """TODO: Implement this function"""
+    if "event_loop" not in metafunc.fixturenames:
+        return
     marker = metafunc.definition.get_closest_marker("asyncio")
-    if not marker:
+    if marker is None:
         return
     scope = _get_marked_loop_scope(marker)
-    if scope == "function":
-        return
-    event_loop_node = _retrieve_scope_root(metafunc.definition, scope)
-    event_loop_fixture_id = event_loop_node.stash.get(_event_loop_fixture_id, None)
-
-    if event_loop_fixture_id:
-        # This specific fixture name may already be in metafunc.argnames, if this
-        # test indirectly depends on the fixture. For example, this is the case
-        # when the test depends on an async fixture, both of which share the same
-        # event loop fixture mark.
+    if scope != "function":
+        parent_node = _retrieve_scope_root(metafunc.definition, scope)
+        event_loop_fixture_id = parent_node.stash[_event_loop_fixture_id]
         if event_loop_fixture_id in metafunc.fixturenames:
-            return
-        fixturemanager = metafunc.config.pluginmanager.get_plugin("funcmanage")
-        assert fixturemanager is not None
-        if "event_loop" in metafunc.fixturenames:
             raise MultipleEventLoopsRequestedError(
                 _MULTIPLE_LOOPS_REQUESTED_ERROR.format(
-                    test_name=metafunc.definition.nodeid,
+                    test_name=metafunc.definition.name,
                     scope=scope,
-                    scoped_loop_node=event_loop_node.nodeid,
-                ),
+                    scoped_loop_node=parent_node.nodeid,
+                )
             )
-        # Add the scoped event loop fixture to Metafunc's list of fixture names and
-        # fixturedefs and leave the actual parametrization to pytest
-        # The fixture needs to be appended to avoid messing up the fixture evaluation
-        # order
-        metafunc.fixturenames.append(event_loop_fixture_id)
-        metafunc._arg2fixturedefs[event_loop_fixture_id] = (
-            fixturemanager._arg2fixturedefs[event_loop_fixture_id]
-        )
 
 
 @pytest.hookimpl(hookwrapper=True)
