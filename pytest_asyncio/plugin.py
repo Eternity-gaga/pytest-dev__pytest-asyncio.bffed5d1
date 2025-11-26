@@ -235,18 +235,15 @@ def _preprocess_async_fixtures(
     for fixtures in fixturemanager._arg2fixturedefs.values():
         for fixturedef in fixtures:
             func = fixturedef.func
+            if asyncio_mode == Mode.STRICT and not _is_asyncio_fixture_function(func):
+                continue
             if fixturedef in processed_fixturedefs or not _is_coroutine_or_asyncgen(
                 func
             ):
                 continue
-            if asyncio_mode == Mode.STRICT and not _is_asyncio_fixture_function(func):
-                # Ignore async fixtures without explicit asyncio mark in strict mode
-                # This applies to pytest_trio fixtures, for example
-                continue
             scope = (
                 getattr(func, "_loop_scope", None)
                 or default_loop_scope
-                or fixturedef.scope
             )
             if scope == "function" and "event_loop" not in fixturedef.argnames:
                 fixturedef.argnames += ("event_loop",)
