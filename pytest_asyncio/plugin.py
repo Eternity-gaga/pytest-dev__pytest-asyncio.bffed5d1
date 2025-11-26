@@ -75,8 +75,8 @@ class MultipleEventLoopsRequestedError(PytestAsyncioError):
 
 
 class Mode(str, enum.Enum):
-    AUTO = "auto"
-    STRICT = "strict"
+    AUTO = 'auto'
+    STRICT = 'strict'
 
 
 ASYNCIO_MODE_HELP = """\
