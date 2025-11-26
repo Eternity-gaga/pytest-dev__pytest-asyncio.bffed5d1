@@ -514,7 +514,7 @@ class PytestAsyncioFunction(Function):
     @staticmethod
     def _can_substitute(item: Function) -> bool:
         """Returns whether the specified function can be replaced by this class"""
-        raise NotImplementedError()
+        return True
 
 
 class Coroutine(PytestAsyncioFunction):
