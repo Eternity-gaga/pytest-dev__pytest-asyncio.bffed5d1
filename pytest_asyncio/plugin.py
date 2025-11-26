@@ -127,20 +127,28 @@ def fixture(
 
 
 @overload
-def fixture(
-    fixture_function: None = ...,
-    *,
-    scope: _ScopeName | Callable[[str, Config], _ScopeName] = ...,
-    loop_scope: _ScopeName | None = ...,
-    params: Iterable[object] | None = ...,
-    autouse: bool = ...,
-    ids: (
-        Iterable[str | float | int | bool | None]
-        | Callable[[Any], object | None]
-        | None
-    ) = ...,
-    name: str | None = None,
-) -> FixtureFunctionMarker: ...
+def fixture(fixture_function: None=..., *, scope: (_ScopeName | Callable[[
+    str, Config], _ScopeName])=..., loop_scope: (_ScopeName | None)=...,
+    params: (Iterable[object] | None)=..., autouse: bool=..., ids: (
+    Iterable[str | float | int | bool | None] | Callable[[Any], object |
+    None] | None)=..., name: (str | None)=None) ->FixtureFunctionMarker:
+    """Decorator to mark a fixture function as an asyncio fixture.
+    
+    When parameters are provided to the decorator, this version is called which
+    returns a decorator that will be applied to the fixture function later.
+    """
+    @functools.wraps(fixture)
+    def inner(fixture_function: FixtureFunction) -> FixtureFunction:
+        return fixture(
+            fixture_function,
+            scope=scope,
+            loop_scope=loop_scope,
+            params=params,
+            autouse=autouse,
+            ids=ids,
+            name=name,
+        )
+    return inner
 
 
 def fixture(
