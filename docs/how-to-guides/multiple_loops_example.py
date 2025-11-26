@@ -16,7 +16,7 @@ class CustomEventLoopPolicy(DefaultEventLoopPolicy):
     ),
 )
 def event_loop_policy(request):
-    return request.param
+    return request.args
 
 
 @pytest.mark.asyncio
