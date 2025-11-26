@@ -1107,7 +1107,7 @@ def _retrieve_scope_root(item: Collector | Item, scope: str) -> Collector:
         "session": Session,
     }
     scope_root_type = node_type_by_scope[scope]
-    for node in reversed(item.listchain()):
+    for node in item.listchain():
         if isinstance(node, scope_root_type):
             assert isinstance(node, pytest.Collector)
             return node
