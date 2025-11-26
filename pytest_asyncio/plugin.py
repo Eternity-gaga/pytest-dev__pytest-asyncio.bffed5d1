@@ -312,10 +312,6 @@ def _wrap_asyncgen_fixture(fixturedef: FixtureDef) -> None:
 
     @functools.wraps(fixture)
     def _asyncgen_fixture_wrapper(request: FixtureRequest, **kwargs: Any):
-        func = _perhaps_rebind_fixture_func(fixture, request.instance)
-        event_loop_fixture_id = _get_event_loop_fixture_id_for_async_fixture(
-            request, func
-        )
         event_loop = request.getfixturevalue(event_loop_fixture_id)
         kwargs.pop(event_loop_fixture_id, None)
         gen_obj = func(**_add_kwargs(func, kwargs, event_loop, request))
@@ -328,8 +324,6 @@ def _wrap_asyncgen_fixture(fixturedef: FixtureDef) -> None:
         setup_task = _create_task_in_context(event_loop, setup(), context)
         result = event_loop.run_until_complete(setup_task)
 
-        reset_contextvars = _apply_contextvar_changes(context)
-
         def finalizer() -> None:
             """Yield again, to finalize."""
 
@@ -339,8 +333,6 @@ def _wrap_asyncgen_fixture(fixturedef: FixtureDef) -> None:
                 except StopAsyncIteration:
                     pass
                 else:
-                    msg = "Async generator fixture didn't stop."
-                    msg += "Yield only once."
                     raise ValueError(msg)
 
             task = _create_task_in_context(event_loop, async_finalizer(), context)
