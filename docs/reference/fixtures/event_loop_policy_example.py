@@ -4,7 +4,8 @@ import pytest
 
 
 class CustomEventLoopPolicy(asyncio.DefaultEventLoopPolicy):
-    pass
+    def get_event_loop(self):
+        return self.new_event_loop()
 
 
 @pytest.fixture(scope="module")
