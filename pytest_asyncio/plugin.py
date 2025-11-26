@@ -522,14 +522,13 @@ class Coroutine(PytestAsyncioFunction):
 
     @staticmethod
     def _can_substitute(item: Function) -> bool:
+        """Returns whether the specified function can be replaced by this class"""
         func = item.obj
-        return inspect.iscoroutinefunction(func)
+        return inspect.iscoroutinefunction(func) and not isinstance(func, staticmethod)
 
     def runtest(self) -> None:
-        self.obj = wrap_in_sync(
-            # https://github.com/pytest-dev/pytest-asyncio/issues/596
-            self.obj,  # type: ignore[has-type]
-        )
+        """Run the coroutine test function"""
+        self.obj = wrap_in_sync(self.obj)
         super().runtest()
 
 
