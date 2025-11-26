@@ -1099,7 +1099,7 @@ def _get_marked_loop_scope(asyncio_marker: Mark) -> _ScopeName:
     return scope
 
 
-def _retrieve_scope_root(item: Collector | Item, scope: str) -> Collector:
+def _retrieve_scope_root(item: Item | Collector, scope: str) -> Collector:
     node_type_by_scope = {
         "class": Class,
         "module": Module,
