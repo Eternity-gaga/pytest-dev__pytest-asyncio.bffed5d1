@@ -738,11 +738,6 @@ def pytest_collectstart(collector: pytest.Collector) -> None:
             module = collector.obj
             if module is not None:
                 module.__pytest_asyncio_scoped_event_loop = scoped_event_loop
-                try:
-                    package_loop = __package_loop_stack.pop()
-                    module.__pytest_asyncio_package_scoped_event_loop = package_loop
-                except IndexError:
-                    pass
             return collector.__original_collect()
 
         collector.__original_collect = collector.collect  # type: ignore[attr-defined]
