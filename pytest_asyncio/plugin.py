@@ -592,10 +592,10 @@ class AsyncHypothesisTest(PytestAsyncioFunction):
         )
 
     def runtest(self) -> None:
+        super().runtest()
         self.obj.hypothesis.inner_test = wrap_in_sync(
             self.obj.hypothesis.inner_test,
         )
-        super().runtest()
 
 
 _HOLDER: set[FixtureDef] = set()
