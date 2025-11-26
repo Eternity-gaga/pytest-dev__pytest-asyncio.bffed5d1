@@ -922,7 +922,7 @@ def _restore_event_loop_policy(previous_policy) -> Callable[[], None]:
         try:
             loop = _get_event_loop_no_warn(previous_policy)
         except RuntimeError:
-            loop = None
+            pass
         if loop:
             loop.close()
         asyncio.set_event_loop_policy(previous_policy)
