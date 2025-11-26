@@ -584,16 +584,19 @@ class AsyncHypothesisTest(PytestAsyncioFunction):
 
     @staticmethod
     def _can_substitute(item: Function) -> bool:
+        """Returns whether the specified function can be replaced by this class"""
         func = item.obj
-        return (
-            getattr(func, "is_hypothesis_test", False)  # type: ignore[return-value]
-            and getattr(func, "hypothesis", None)
-            and inspect.iscoroutinefunction(func.hypothesis.inner_test)
-        )
+        # Check if the function is decorated with @hypothesis.given
+        # by looking for the hypothesis marker or the _hypothesis_internal attribute
+        has_hypothesis_mark = item.get_closest_marker("hypothesis") is not None
+        is_hypothesis_test = getattr(func, "is_hypothesis_test", False)
+        return (has_hypothesis_mark or is_hypothesis_test) and _is_coroutine_or_asyncgen(func)
 
     def runtest(self) -> None:
-        self.obj.hypothesis.inner_test = wrap_in_sync(
-            self.obj.hypothesis.inner_test,
+        """Run the test by wrapping the async function in a sync wrapper"""
+        self.obj = wrap_in_sync(
+            # https://github.com/pytest-dev/pytest-asyncio/issues/596
+            self.obj,  # type: ignore[has-type]
         )
         super().runtest()
 
