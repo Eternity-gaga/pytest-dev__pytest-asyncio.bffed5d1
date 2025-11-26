@@ -147,7 +147,7 @@ def fixture(
     fixture_function: FixtureFunction | None = None,
     loop_scope: _ScopeName | None = None,
     **kwargs: Any,
-) -> FixtureFunction | FixtureFunctionMarker:
+) -> FixtureFunctionMarker | FixtureFunction:
     if fixture_function is not None:
         _make_asyncio_fixture_function(fixture_function, loop_scope)
         return pytest.fixture(fixture_function, **kwargs)
