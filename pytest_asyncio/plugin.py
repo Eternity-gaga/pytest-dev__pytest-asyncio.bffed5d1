@@ -312,44 +312,55 @@ def _wrap_asyncgen_fixture(fixturedef: FixtureDef) -> None:
 
     @functools.wraps(fixture)
     def _asyncgen_fixture_wrapper(request: FixtureRequest, **kwargs: Any):
+        """Wrapper for async generator fixtures that runs them in an event loop."""
         func = _perhaps_rebind_fixture_func(fixture, request.instance)
-        event_loop_fixture_id = _get_event_loop_fixture_id_for_async_fixture(
-            request, func
-        )
+        event_loop_fixture_id = _get_event_loop_fixture_id_for_async_fixture(request, func)
         event_loop = request.getfixturevalue(event_loop_fixture_id)
         kwargs.pop(event_loop_fixture_id, None)
-        gen_obj = func(**_add_kwargs(func, kwargs, event_loop, request))
-
-        async def setup():
-            res = await gen_obj.__anext__()  # type: ignore[union-attr]
-            return res
 
         context = contextvars.copy_context()
+        gen = None
+
+        async def setup():
+            nonlocal gen
+            gen = func(**_add_kwargs(func, kwargs, event_loop, request))
+            return await gen.__anext__()
+
         setup_task = _create_task_in_context(event_loop, setup(), context)
-        result = event_loop.run_until_complete(setup_task)
+        first_value = event_loop.run_until_complete(setup_task)
 
+        # Copy context vars modified by setup into current context
         reset_contextvars = _apply_contextvar_changes(context)
+        if reset_contextvars is not None:
+            request.addfinalizer(reset_contextvars)
 
-        def finalizer() -> None:
-            """Yield again, to finalize."""
-
-            async def async_finalizer() -> None:
+        def finalizer():
+            async def cleanup():
                 try:
-                    await gen_obj.__anext__()  # type: ignore[union-attr]
+                    if gen is not None:
+                        await gen.aclose()
                 except StopAsyncIteration:
                     pass
-                else:
-                    msg = "Async generator fixture didn't stop."
-                    msg += "Yield only once."
-                    raise ValueError(msg)
 
-            task = _create_task_in_context(event_loop, async_finalizer(), context)
-            event_loop.run_until_complete(task)
-            if reset_contextvars is not None:
-                reset_contextvars()
+            cleanup_task = _create_task_in_context(event_loop, cleanup(), context)
+            event_loop.run_until_complete(cleanup_task)
 
         request.addfinalizer(finalizer)
-        return result
+
+        yield first_value
+
+        async def get_next():
+            try:
+                return await gen.__anext__()
+            except StopAsyncIteration:
+                return None
+
+        while True:
+            next_task = _create_task_in_context(event_loop, get_next(), context)
+            next_value = event_loop.run_until_complete(next_task)
+            if next_value is None:
+                break
+            yield next_value
 
     fixturedef.func = _asyncgen_fixture_wrapper  # type: ignore[misc]
 
