@@ -477,9 +477,6 @@ class PytestAsyncioFunction(Function):
 
         Return None if no specialized subclass exists for the specified item.
         """
-        for subclass in cls.__subclasses__():
-            if subclass._can_substitute(item):
-                return subclass
         return None
 
     @classmethod
