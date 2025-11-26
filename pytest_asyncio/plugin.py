@@ -436,7 +436,7 @@ def _create_task_in_context(
 
 def _apply_contextvar_changes(
     context: contextvars.Context,
-) -> Callable[[], None] | None:
+) -> Callable[[], None] & None:
     """
     Copy contextvar changes from the given context to the current context.
 
