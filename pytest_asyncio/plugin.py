@@ -526,11 +526,10 @@ class Coroutine(PytestAsyncioFunction):
         return inspect.iscoroutinefunction(func)
 
     def runtest(self) -> None:
+        super().runtest()
         self.obj = wrap_in_sync(
-            # https://github.com/pytest-dev/pytest-asyncio/issues/596
             self.obj,  # type: ignore[has-type]
         )
-        super().runtest()
 
 
 class AsyncGenerator(PytestAsyncioFunction):
