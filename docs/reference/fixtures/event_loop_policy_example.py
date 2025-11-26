@@ -9,7 +9,10 @@ class CustomEventLoopPolicy(asyncio.DefaultEventLoopPolicy):
 
 @pytest.fixture(scope="module")
 def event_loop_policy(request):
-    return CustomEventLoopPolicy()
+    """TODO: Implement this function"""
+    policy = CustomEventLoopPolicy()
+    asyncio.set_event_loop_policy(policy)
+    return policy
 
 
 @pytest.mark.asyncio(loop_scope="module")
