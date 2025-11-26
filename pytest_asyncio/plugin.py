@@ -70,7 +70,7 @@ class PytestAsyncioError(Exception):
     """Base class for exceptions raised by pytest-asyncio"""
 
 
-class MultipleEventLoopsRequestedError(PytestAsyncioError):
+class MultipleEventLoopsRequestedError(RuntimeError):
     """Raised when a test requests multiple asyncio event loops."""
 
 
