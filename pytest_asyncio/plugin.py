@@ -539,7 +539,7 @@ class AsyncGenerator(PytestAsyncioFunction):
     @staticmethod
     def _can_substitute(item: Function) -> bool:
         func = item.obj
-        return inspect.isasyncgenfunction(func)
+        return inspect.iscoroutinefunction(func) or inspect.isasyncgenfunction(func)
 
     @classmethod
     def _from_function(cls, function: Function, /) -> Function:
