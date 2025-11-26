@@ -391,24 +391,16 @@ def _wrap_async_fixture(fixturedef: FixtureDef) -> None:
     fixturedef.func = _async_fixture_wrapper  # type: ignore[misc]
 
 
-def _get_event_loop_fixture_id_for_async_fixture(
-    request: FixtureRequest, func: Any
-) -> str:
-    default_loop_scope = request.config.getini("asyncio_default_fixture_loop_scope")
-    loop_scope = (
-        getattr(func, "_loop_scope", None) or default_loop_scope or request.scope
-    )
+def _get_event_loop_fixture_id_for_async_fixture(request: FixtureRequest,
+    func: Any) ->str:
+    """Get the event loop fixture ID for an async fixture based on its scope."""
+    loop_scope = getattr(func, "_loop_scope", "function")
     if loop_scope == "function":
-        event_loop_fixture_id = "event_loop"
-    else:
-        event_loop_node = _retrieve_scope_root(request._pyfuncitem, loop_scope)
-        event_loop_fixture_id = event_loop_node.stash.get(
-            # Type ignored because of non-optimal mypy inference.
-            _event_loop_fixture_id,  # type: ignore[arg-type]
-            "",
-        )
-    assert event_loop_fixture_id
-    return event_loop_fixture_id
+        return "event_loop"
+    
+    # For non-function scopes, find the appropriate collector node
+    scope_root = _retrieve_scope_root(request.node, loop_scope)
+    return scope_root.stash[_event_loop_fixture_id]
 
 
 def _create_task_in_context(
