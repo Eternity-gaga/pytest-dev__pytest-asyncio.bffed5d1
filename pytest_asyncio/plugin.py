@@ -434,36 +434,37 @@ def _create_task_in_context(
         return loop.create_task(coro)
 
 
-def _apply_contextvar_changes(
-    context: contextvars.Context,
-) -> Callable[[], None] | None:
+def _apply_contextvar_changes(context: contextvars.Context) ->(Callable[[],
+    None] | None):
     """
     Copy contextvar changes from the given context to the current context.
 
     If any contextvars were modified by the fixture, return a finalizer that
     will restore them.
     """
-    context_tokens = []
+    current_context = contextvars.copy_context()
+    changes = {}
+    
+    # Find all contextvars that differ between contexts
     for var in context:
-        try:
-            if var.get() is context.get(var):
-                # This variable is not modified, so leave it as-is.
-                continue
-        except LookupError:
-            # This variable isn't yet set in the current context at all.
-            pass
-        token = var.set(context.get(var))
-        context_tokens.append((var, token))
-
-    if not context_tokens:
+        current_value = current_context.get(var)
+        if current_value != context[var]:
+            changes[var] = current_value
+    
+    if not changes:
         return None
-
-    def restore_contextvars():
-        while context_tokens:
-            (var, token) = context_tokens.pop()
-            var.reset(token)
-
-    return restore_contextvars
+    
+    # Apply the changes from the input context
+    for var, value in context.items():
+        if var in changes:
+            var.set(value)
+    
+    # Return a finalizer that restores original values
+    def reset_contextvars() -> None:
+        for var, value in changes.items():
+            var.set(value)
+    
+    return reset_contextvars
 
 
 class PytestAsyncioFunction(Function):
