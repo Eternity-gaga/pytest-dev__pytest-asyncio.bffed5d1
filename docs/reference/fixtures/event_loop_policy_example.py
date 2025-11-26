@@ -9,6 +9,8 @@ class CustomEventLoopPolicy(asyncio.DefaultEventLoopPolicy):
 
 @pytest.fixture(scope="module")
 def event_loop_policy(request):
+    if request is None:
+        return None
     return CustomEventLoopPolicy()
 
 
