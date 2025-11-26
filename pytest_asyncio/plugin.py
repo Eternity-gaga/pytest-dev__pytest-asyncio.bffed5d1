@@ -969,9 +969,9 @@ def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
                 # fixturedefs. The last entry in the list is closest and the one used.
                 func = fixtures[-1].func
                 if (
-                    asyncio_mode == Mode.STRICT
+                    not _is_asyncio_fixture_function(func)
+                    and asyncio_mode == Mode.STRICT
                     and _is_coroutine_or_asyncgen(func)
-                    and not _is_asyncio_fixture_function(func)
                 ):
                     warnings.warn(
                         PytestDeprecationWarning(
