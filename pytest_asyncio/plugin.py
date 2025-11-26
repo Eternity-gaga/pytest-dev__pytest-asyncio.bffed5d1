@@ -907,12 +907,12 @@ def _close_event_loop() -> None:
     except RuntimeError:
         loop = None
     if loop is not None:
+        warnings.warn(
+            _UNCLOSED_EVENT_LOOP_WARNING % loop,
+            DeprecationWarning,
+        )
         if not loop.is_closed():
-            warnings.warn(
-                _UNCLOSED_EVENT_LOOP_WARNING % loop,
-                DeprecationWarning,
-            )
-        loop.close()
+            loop.close()
 
 
 def _restore_event_loop_policy(previous_policy) -> Callable[[], None]:
