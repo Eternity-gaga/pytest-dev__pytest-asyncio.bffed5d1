@@ -10,6 +10,7 @@ import pytest
     ]
 )
 def event_loop_policy(request):
+    """TODO: Implement this function"""
     return request.param
 
 
