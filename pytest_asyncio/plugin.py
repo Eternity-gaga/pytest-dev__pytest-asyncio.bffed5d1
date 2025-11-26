@@ -563,15 +563,17 @@ class AsyncStaticMethod(PytestAsyncioFunction):
 
     @staticmethod
     def _can_substitute(item: Function) -> bool:
+        """Returns whether the specified function can be replaced by this class"""
         func = item.obj
-        return isinstance(func, staticmethod) and _is_coroutine_or_asyncgen(
-            func.__func__
-        )
+        if isinstance(func, staticmethod):
+            inner_func = func.__func__
+            return inspect.iscoroutinefunction(inner_func) or inspect.isasyncgenfunction(inner_func)
+        return False
 
     def runtest(self) -> None:
+        """Execute the test by wrapping the async static method in a sync function"""
         self.obj = wrap_in_sync(
-            # https://github.com/pytest-dev/pytest-asyncio/issues/596
-            self.obj,  # type: ignore[has-type]
+            self.obj.__func__,  # Unwrap the staticmethod
         )
         super().runtest()
 
