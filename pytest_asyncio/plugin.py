@@ -444,16 +444,6 @@ def _apply_contextvar_changes(
     will restore them.
     """
     context_tokens = []
-    for var in context:
-        try:
-            if var.get() is context.get(var):
-                # This variable is not modified, so leave it as-is.
-                continue
-        except LookupError:
-            # This variable isn't yet set in the current context at all.
-            pass
-        token = var.set(context.get(var))
-        context_tokens.append((var, token))
 
     if not context_tokens:
         return None
