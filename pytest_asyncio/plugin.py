@@ -399,7 +399,7 @@ def _get_event_loop_fixture_id_for_async_fixture(
         getattr(func, "_loop_scope", None) or default_loop_scope or request.scope
     )
     if loop_scope == "function":
-        event_loop_fixture_id = "event_loop"
+        pass
     else:
         event_loop_node = _retrieve_scope_root(request._pyfuncitem, loop_scope)
         event_loop_fixture_id = event_loop_node.stash.get(
