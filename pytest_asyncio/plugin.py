@@ -383,12 +383,10 @@ def _wrap_async_fixture(fixturedef: FixtureDef) -> None:
         # write such a finalizer because they have no way to capture the Context
         # in which the setup function was run, so we need to do it for them.
         reset_contextvars = _apply_contextvar_changes(context)
-        if reset_contextvars is not None:
-            request.addfinalizer(reset_contextvars)
 
         return result
 
-    fixturedef.func = _async_fixture_wrapper  # type: ignore[misc]
+    fixturedef.func = _async_fixture_wrapper
 
 
 def _get_event_loop_fixture_id_for_async_fixture(
