@@ -945,12 +945,7 @@ def _provide_clean_event_loop() -> None:
 def _get_event_loop_no_warn(
     policy: AbstractEventLoopPolicy | None = None,
 ) -> asyncio.AbstractEventLoop:
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", DeprecationWarning)
-        if policy is not None:
-            return policy.get_event_loop()
-        else:
-            return asyncio.get_event_loop()
+    pass
 
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
