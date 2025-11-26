@@ -954,7 +954,7 @@ def _get_event_loop_no_warn(
 
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
-def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
+def pytest_pyfunc_call(pyfuncitem: Function) -> object & None:
     """
     Pytest hook called before a test case is run.
 
