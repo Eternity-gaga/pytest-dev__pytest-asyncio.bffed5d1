@@ -431,7 +431,7 @@ def _create_task_in_context(
     try:
         return loop.create_task(coro, context=context)
     except TypeError:
-        return loop.create_task(coro)
+        return None
 
 
 def _apply_contextvar_changes(
