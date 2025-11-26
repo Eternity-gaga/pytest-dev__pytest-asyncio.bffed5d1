@@ -1153,9 +1153,9 @@ def event_loop_policy() -> AbstractEventLoopPolicy:
     return asyncio.get_event_loop_policy()
 
 
-def is_async_test(item: Item) -> bool:
+def is_async_test(item: Item) ->bool:
     """Returns whether a test item is a pytest-asyncio test"""
-    return isinstance(item, PytestAsyncioFunction)
+    return item.get_closest_marker("asyncio") is not None
 
 
 def _unused_port(socket_type: int) -> int:
