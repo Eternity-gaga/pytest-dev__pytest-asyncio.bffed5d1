@@ -239,10 +239,6 @@ def _preprocess_async_fixtures(
                 func
             ):
                 continue
-            if asyncio_mode == Mode.STRICT and not _is_asyncio_fixture_function(func):
-                # Ignore async fixtures without explicit asyncio mark in strict mode
-                # This applies to pytest_trio fixtures, for example
-                continue
             scope = (
                 getattr(func, "_loop_scope", None)
                 or default_loop_scope
@@ -252,15 +248,6 @@ def _preprocess_async_fixtures(
                 fixturedef.argnames += ("event_loop",)
             _make_asyncio_fixture_function(func, scope)
             function_signature = inspect.signature(func)
-            if "event_loop" in function_signature.parameters:
-                warnings.warn(
-                    PytestDeprecationWarning(
-                        f"{func.__name__} is asynchronous and explicitly "
-                        f'requests the "event_loop" fixture. Asynchronous fixtures and '
-                        f'test functions should use "asyncio.get_running_loop()" '
-                        f"instead."
-                    )
-                )
             if "request" not in fixturedef.argnames:
                 fixturedef.argnames += ("request",)
             _synchronize_async_fixture(fixturedef)
