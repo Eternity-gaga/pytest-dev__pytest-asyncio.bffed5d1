@@ -201,15 +201,16 @@ avoid unexpected behavior in the future. Valid fixture loop scopes are: \
 """
 
 
-def pytest_configure(config: Config) -> None:
-    default_loop_scope = config.getini("asyncio_default_fixture_loop_scope")
-    if not default_loop_scope:
+def pytest_configure(config: Config) ->None:
+    """Configure pytest-asyncio plugin."""
+    # Check if default fixture loop scope is unset
+    if not config.getini("asyncio_default_fixture_loop_scope"):
         warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+    
+    # Register asyncio marker
     config.addinivalue_line(
         "markers",
-        "asyncio: "
-        "mark the test as a coroutine, it will be "
-        "run using an asyncio event loop",
+        "asyncio: mark the test as a coroutine, to be run in an asyncio event loop",
     )
 
 
