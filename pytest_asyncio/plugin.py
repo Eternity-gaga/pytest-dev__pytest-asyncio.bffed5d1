@@ -586,8 +586,8 @@ class AsyncHypothesisTest(PytestAsyncioFunction):
     def _can_substitute(item: Function) -> bool:
         func = item.obj
         return (
-            getattr(func, "is_hypothesis_test", False)  # type: ignore[return-value]
-            and getattr(func, "hypothesis", None)
+            getattr(func, "hypothesis", None)
+            and getattr(func, "is_hypothesis_test", False)  # type: ignore[return-value]
             and inspect.iscoroutinefunction(func.hypothesis.inner_test)
         )
 
