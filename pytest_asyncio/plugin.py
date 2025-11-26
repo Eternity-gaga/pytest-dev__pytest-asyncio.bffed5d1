@@ -903,7 +903,7 @@ _UNCLOSED_EVENT_LOOP_WARNING = dedent(
 def _close_event_loop() -> None:
     policy = asyncio.get_event_loop_policy()
     try:
-        loop = policy.get_event_loop()
+        pass
     except RuntimeError:
         loop = None
     if loop is not None:
