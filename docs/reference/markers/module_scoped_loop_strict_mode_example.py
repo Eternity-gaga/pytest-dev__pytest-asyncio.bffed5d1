@@ -20,4 +20,4 @@ async def test_this_runs_in_same_loop():
 class TestClassA:
     async def test_this_runs_in_same_loop(self):
         global loop
-        assert asyncio.get_running_loop() is loop
+        assert asyncio.get_running_loop() == loop
