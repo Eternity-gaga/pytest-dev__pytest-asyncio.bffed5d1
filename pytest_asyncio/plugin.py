@@ -604,13 +604,12 @@ _HOLDER: set[FixtureDef] = set()
 # The function name needs to start with "pytest_"
 # see https://github.com/pytest-dev/pytest/issues/11307
 @pytest.hookimpl(specname="pytest_pycollect_makeitem", tryfirst=True)
-def pytest_pycollect_makeitem_preprocess_async_fixtures(
-    collector: pytest.Module | pytest.Class, name: str, obj: object
-) -> pytest.Item | pytest.Collector | list[pytest.Item | pytest.Collector] | None:
+def pytest_pycollect_makeitem_preprocess_async_fixtures(collector: (pytest.
+    Module | pytest.Class), name: str, obj: object) ->(pytest.Item | pytest
+    .Collector | list[pytest.Item | pytest.Collector] | None):
     """A pytest hook to collect asyncio coroutines."""
-    if not collector.funcnamefilter(name):
-        return None
-    _preprocess_async_fixtures(collector, _HOLDER)
+    if inspect.iscoroutinefunction(obj) or inspect.isasyncgenfunction(obj):
+        _preprocess_async_fixtures(collector, _HOLDER)
     return None
 
 
