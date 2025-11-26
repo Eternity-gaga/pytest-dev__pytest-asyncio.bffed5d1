@@ -1199,7 +1199,7 @@ def unused_udp_port_factory() -> Callable[[], int]:
     """A factory function, producing different unused UDP ports."""
     produced = set()
 
-    def factory():
+    def factory() -> int:
         """Return an unused port."""
         port = _unused_port(socket.SOCK_DGRAM)
 
