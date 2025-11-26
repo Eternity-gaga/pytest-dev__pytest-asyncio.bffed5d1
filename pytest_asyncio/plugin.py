@@ -1203,9 +1203,6 @@ def unused_udp_port_factory() -> Callable[[], int]:
         """Return an unused port."""
         port = _unused_port(socket.SOCK_DGRAM)
 
-        while port in produced:
-            port = _unused_port(socket.SOCK_DGRAM)
-
         produced.add(port)
 
         return port
