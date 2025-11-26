@@ -359,33 +359,21 @@ def _wrap_async_fixture(fixturedef: FixtureDef) -> None:
 
     @functools.wraps(fixture)
     def _async_fixture_wrapper(request: FixtureRequest, **kwargs: Any):
-        func = _perhaps_rebind_fixture_func(fixture, request.instance)
-        event_loop_fixture_id = _get_event_loop_fixture_id_for_async_fixture(
-            request, func
-        )
+        """Wrapper for async fixtures to run them in an event loop."""
+        func = _perhaps_rebind_fixture_func(fixturedef.func, request.instance)
+        event_loop_fixture_id = _get_event_loop_fixture_id_for_async_fixture(request, func)
         event_loop = request.getfixturevalue(event_loop_fixture_id)
         kwargs.pop(event_loop_fixture_id, None)
-
-        async def setup():
-            res = await func(**_add_kwargs(func, kwargs, event_loop, request))
-            return res
-
+    
         context = contextvars.copy_context()
-        setup_task = _create_task_in_context(event_loop, setup(), context)
-        result = event_loop.run_until_complete(setup_task)
-
-        # Copy the context vars modified by the setup task into the current
-        # context, and (if needed) add a finalizer to reset them.
-        #
-        # Note that this is slightly different from the behavior of a non-async
-        # fixture, which would rely on the fixture author to add a finalizer
-        # to reset the variables. In this case, the author of the fixture can't
-        # write such a finalizer because they have no way to capture the Context
-        # in which the setup function was run, so we need to do it for them.
+        coro = func(**_add_kwargs(func, kwargs, event_loop, request))
+        task = _create_task_in_context(event_loop, coro, context)
+        result = event_loop.run_until_complete(task)
+    
         reset_contextvars = _apply_contextvar_changes(context)
         if reset_contextvars is not None:
             request.addfinalizer(reset_contextvars)
-
+    
         return result
 
     fixturedef.func = _async_fixture_wrapper  # type: ignore[misc]
