@@ -965,9 +965,6 @@ def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
         if isinstance(pyfuncitem, PytestAsyncioFunction):
             asyncio_mode = _get_asyncio_mode(pyfuncitem.config)
             for fixname, fixtures in pyfuncitem._fixtureinfo.name2fixturedefs.items():
-                # name2fixturedefs is a dict between fixture name and a list of matching
-                # fixturedefs. The last entry in the list is closest and the one used.
-                func = fixtures[-1].func
                 if (
                     asyncio_mode == Mode.STRICT
                     and _is_coroutine_or_asyncgen(func)
