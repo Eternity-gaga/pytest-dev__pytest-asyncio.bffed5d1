@@ -587,7 +587,8 @@ class AsyncHypothesisTest(PytestAsyncioFunction):
         func = item.obj
         return (
             getattr(func, "is_hypothesis_test", False)  # type: ignore[return-value]
-            and getattr(func, "hypothesis", None)
+        ) or (
+            getattr(func, "hypothesis", None)
             and inspect.iscoroutinefunction(func.hypothesis.inner_test)
         )
 
