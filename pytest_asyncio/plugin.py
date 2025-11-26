@@ -308,6 +308,7 @@ def _perhaps_rebind_fixture_func(func: _T, instance: Any | None) -> _T:
 
 
 def _wrap_asyncgen_fixture(fixturedef: FixtureDef) -> None:
+    """Wrap an async generator fixture to make it work with pytest's synchronous execution."""
     fixture = fixturedef.func
 
     @functools.wraps(fixture)
@@ -318,37 +319,41 @@ def _wrap_asyncgen_fixture(fixturedef: FixtureDef) -> None:
         )
         event_loop = request.getfixturevalue(event_loop_fixture_id)
         kwargs.pop(event_loop_fixture_id, None)
-        gen_obj = func(**_add_kwargs(func, kwargs, event_loop, request))
-
-        async def setup():
-            res = await gen_obj.__anext__()  # type: ignore[union-attr]
-            return res
 
         context = contextvars.copy_context()
+        gen = func(**_add_kwargs(func, kwargs, event_loop, request))
+
+        # Setup phase - get the first value from the generator
+        async def setup():
+            try:
+                return await gen.__anext__()
+            except StopAsyncIteration:
+                raise ValueError("Async generator didn't yield") from None
+
         setup_task = _create_task_in_context(event_loop, setup(), context)
         result = event_loop.run_until_complete(setup_task)
 
-        reset_contextvars = _apply_contextvar_changes(context)
-
-        def finalizer() -> None:
-            """Yield again, to finalize."""
-
-            async def async_finalizer() -> None:
+        # Teardown phase - when the fixture goes out of scope
+        def finalizer():
+            async def teardown():
                 try:
-                    await gen_obj.__anext__()  # type: ignore[union-attr]
+                    await gen.__anext__()
                 except StopAsyncIteration:
                     pass
                 else:
-                    msg = "Async generator fixture didn't stop."
-                    msg += "Yield only once."
-                    raise ValueError(msg)
+                    raise ValueError("Async generator didn't stop")
 
-            task = _create_task_in_context(event_loop, async_finalizer(), context)
-            event_loop.run_until_complete(task)
+            teardown_task = _create_task_in_context(event_loop, teardown(), context)
+            event_loop.run_until_complete(teardown_task)
+
+            # Reset context vars if they were modified
             if reset_contextvars is not None:
                 reset_contextvars()
 
+        # Copy context vars and set up reset finalizer
+        reset_contextvars = _apply_contextvar_changes(context)
         request.addfinalizer(finalizer)
+
         return result
 
     fixturedef.func = _asyncgen_fixture_wrapper  # type: ignore[misc]
