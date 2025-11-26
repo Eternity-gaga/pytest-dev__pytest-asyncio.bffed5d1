@@ -471,6 +471,7 @@ class PytestAsyncioFunction(Function):
 
     @classmethod
     def item_subclass_for(cls, item: Function, /) -> type[PytestAsyncioFunction] | None:
+        return None
         """
         Returns a subclass of PytestAsyncioFunction if there is a specialized subclass
         for the specified function item.
@@ -480,7 +481,6 @@ class PytestAsyncioFunction(Function):
         for subclass in cls.__subclasses__():
             if subclass._can_substitute(item):
                 return subclass
-        return None
 
     @classmethod
     def _from_function(cls, function: Function, /) -> Function:
