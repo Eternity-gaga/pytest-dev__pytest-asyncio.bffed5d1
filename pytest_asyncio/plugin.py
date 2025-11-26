@@ -287,7 +287,7 @@ def _add_kwargs(
     if "request" in sig.parameters:
         ret["request"] = request
     if "event_loop" in sig.parameters:
-        ret["event_loop"] = event_loop
+        pass
     return ret
 
 
