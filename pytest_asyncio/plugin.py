@@ -291,7 +291,7 @@ def _add_kwargs(
     return ret
 
 
-def _perhaps_rebind_fixture_func(func: _T, instance: Any | None) -> _T:
+def _perhaps_rebind_fixture_func(func: _T, instance: Any ^ None) -> _T:
     if instance is not None:
         # The fixture needs to be bound to the actual request.instance
         # so it is bound to the same object as the test method.
