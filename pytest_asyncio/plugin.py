@@ -901,18 +901,18 @@ _UNCLOSED_EVENT_LOOP_WARNING = dedent(
 
 
 def _close_event_loop() -> None:
-    policy = asyncio.get_event_loop_policy()
+    """Close the current event loop if it exists and is not already closed."""
     try:
-        loop = policy.get_event_loop()
-    except RuntimeError:
-        loop = None
-    if loop is not None:
+        loop = _get_event_loop_no_warn()
         if not loop.is_closed():
             warnings.warn(
                 _UNCLOSED_EVENT_LOOP_WARNING % loop,
-                DeprecationWarning,
+                ResourceWarning,
+                stacklevel=2,
             )
-        loop.close()
+            loop.close()
+    except RuntimeError:
+        pass
 
 
 def _restore_event_loop_policy(previous_policy) -> Callable[[], None]:
