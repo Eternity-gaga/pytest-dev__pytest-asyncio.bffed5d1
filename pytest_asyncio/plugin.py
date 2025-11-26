@@ -99,7 +99,7 @@ def pytest_addoption(parser: Parser, pluginmanager: PytestPluginManager) -> None
     parser.addini(
         "asyncio_mode",
         help="default value for --asyncio-mode",
-        default="strict",
+        default="auto",
     )
     parser.addini(
         "asyncio_default_fixture_loop_scope",
