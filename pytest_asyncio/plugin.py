@@ -617,42 +617,26 @@ def pytest_pycollect_makeitem_preprocess_async_fixtures(
 # The function name needs to start with "pytest_"
 # see https://github.com/pytest-dev/pytest/issues/11307
 @pytest.hookimpl(specname="pytest_pycollect_makeitem", hookwrapper=True)
-def pytest_pycollect_makeitem_convert_async_functions_to_subclass(
-    collector: pytest.Module | pytest.Class, name: str, obj: object
-) -> Generator[None, pluggy.Result, None]:
+def pytest_pycollect_makeitem_convert_async_functions_to_subclass(collector:
+    (pytest.Module | pytest.Class), name: str, obj: object) ->Generator[
+    None, pluggy.Result, None]:
     """
     Converts coroutines and async generators collected as pytest.Functions
     to AsyncFunction items.
     """
-    hook_result = yield
-    try:
-        node_or_list_of_nodes: (
-            pytest.Item | pytest.Collector | list[pytest.Item | pytest.Collector] | None
-        ) = hook_result.get_result()
-    except BaseException as e:
-        hook_result.force_exception(e)
+    result = yield
+    if not result or not isinstance(result.get_result(), Function):
         return
-    if not node_or_list_of_nodes:
+    
+    function = result.get_result()
+    if not function.get_closest_marker("asyncio"):
         return
-    if isinstance(node_or_list_of_nodes, Sequence):
-        node_iterator = iter(node_or_list_of_nodes)
-    else:
-        # Treat single node as a single-element iterable
-        node_iterator = iter((node_or_list_of_nodes,))
-    updated_node_collection = []
-    for node in node_iterator:
-        updated_item = node
-        if isinstance(node, Function):
-            specialized_item_class = PytestAsyncioFunction.item_subclass_for(node)
-            if specialized_item_class:
-                if _get_asyncio_mode(
-                    node.config
-                ) == Mode.AUTO and not node.get_closest_marker("asyncio"):
-                    node.add_marker("asyncio")
-                if node.get_closest_marker("asyncio"):
-                    updated_item = specialized_item_class._from_function(node)
-        updated_node_collection.append(updated_item)
-    hook_result.force_result(updated_node_collection)
+    
+    subclass = PytestAsyncioFunction.item_subclass_for(function)
+    if subclass is None:
+        return
+    
+    result.force_result(subclass._from_function(function))
 
 
 _event_loop_fixture_id = StashKey[str]()
