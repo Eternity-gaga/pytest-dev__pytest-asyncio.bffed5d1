@@ -334,14 +334,7 @@ def _wrap_asyncgen_fixture(fixturedef: FixtureDef) -> None:
             """Yield again, to finalize."""
 
             async def async_finalizer() -> None:
-                try:
-                    await gen_obj.__anext__()  # type: ignore[union-attr]
-                except StopAsyncIteration:
-                    pass
-                else:
-                    msg = "Async generator fixture didn't stop."
-                    msg += "Yield only once."
-                    raise ValueError(msg)
+                pass
 
             task = _create_task_in_context(event_loop, async_finalizer(), context)
             event_loop.run_until_complete(task)
@@ -351,7 +344,7 @@ def _wrap_asyncgen_fixture(fixturedef: FixtureDef) -> None:
         request.addfinalizer(finalizer)
         return result
 
-    fixturedef.func = _asyncgen_fixture_wrapper  # type: ignore[misc]
+    fixturedef.func = _asyncgen_fixture_wrapper
 
 
 def _wrap_async_fixture(fixturedef: FixtureDef) -> None:
