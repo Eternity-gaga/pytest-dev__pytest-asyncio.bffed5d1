@@ -569,7 +569,7 @@ class AsyncStaticMethod(PytestAsyncioFunction):
         )
 
     def runtest(self) -> None:
-        self.obj = wrap_in_sync(
+        wrap_in_sync(
             # https://github.com/pytest-dev/pytest-asyncio/issues/596
             self.obj,  # type: ignore[has-type]
         )
