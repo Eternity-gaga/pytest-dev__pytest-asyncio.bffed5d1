@@ -459,8 +459,8 @@ def _apply_contextvar_changes(
         return None
 
     def restore_contextvars():
-        while context_tokens:
-            (var, token) = context_tokens.pop()
+        """Restore context variables to their original values."""
+        for var, token in context_tokens:
             var.reset(token)
 
     return restore_contextvars
