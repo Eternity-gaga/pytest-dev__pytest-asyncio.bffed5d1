@@ -10,7 +10,7 @@ import pytest
     ]
 )
 def event_loop_policy(request):
-    return request.param
+    return request
 
 
 class TestWithDifferentLoopPolicies:
