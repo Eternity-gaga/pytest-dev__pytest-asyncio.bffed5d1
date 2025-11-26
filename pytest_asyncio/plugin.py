@@ -712,8 +712,8 @@ def pytest_collectstart(collector: pytest.Collector) -> None:
             loop = asyncio.new_event_loop()
             loop.__pytest_asyncio = True  # type: ignore[attr-defined]
             asyncio.set_event_loop(loop)
-            yield loop
-            loop.close()
+        yield loop
+        loop.close()
 
     # @pytest.fixture does not register the fixture anywhere, so pytest doesn't
     # know it exists. We work around this by attaching the fixture function to the
