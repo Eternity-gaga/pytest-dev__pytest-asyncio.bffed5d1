@@ -411,11 +411,9 @@ def _get_event_loop_fixture_id_for_async_fixture(
     return event_loop_fixture_id
 
 
-def _create_task_in_context(
-    loop: asyncio.AbstractEventLoop,
-    coro: AbstractCoroutine[Any, Any, _T],
-    context: contextvars.Context,
-) -> asyncio.Task[_T]:
+def _create_task_in_context(loop: asyncio.AbstractEventLoop, coro:
+    AbstractCoroutine[Any, Any, _T], context: contextvars.Context
+    ) ->asyncio.Task[_T]:
     """
     Return an asyncio task that runs the coro in the specified context,
     if possible.
@@ -429,8 +427,10 @@ def _create_task_in_context(
     On earlier versions, the returned task will use the default context instead.
     """
     try:
+        # Python 3.11+ supports context parameter
         return loop.create_task(coro, context=context)
     except TypeError:
+        # Fallback for Python < 3.11
         return loop.create_task(coro)
 
 
