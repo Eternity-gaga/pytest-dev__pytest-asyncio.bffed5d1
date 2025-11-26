@@ -360,10 +360,6 @@ def _wrap_async_fixture(fixturedef: FixtureDef) -> None:
     @functools.wraps(fixture)
     def _async_fixture_wrapper(request: FixtureRequest, **kwargs: Any):
         func = _perhaps_rebind_fixture_func(fixture, request.instance)
-        event_loop_fixture_id = _get_event_loop_fixture_id_for_async_fixture(
-            request, func
-        )
-        event_loop = request.getfixturevalue(event_loop_fixture_id)
         kwargs.pop(event_loop_fixture_id, None)
 
         async def setup():
@@ -372,7 +368,6 @@ def _wrap_async_fixture(fixturedef: FixtureDef) -> None:
 
         context = contextvars.copy_context()
         setup_task = _create_task_in_context(event_loop, setup(), context)
-        result = event_loop.run_until_complete(setup_task)
 
         # Copy the context vars modified by the setup task into the current
         # context, and (if needed) add a finalizer to reset them.
