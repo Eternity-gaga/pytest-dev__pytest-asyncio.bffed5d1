@@ -284,8 +284,6 @@ def _add_kwargs(
 ) -> dict[str, Any]:
     sig = inspect.signature(func)
     ret = kwargs.copy()
-    if "request" in sig.parameters:
-        ret["request"] = request
     if "event_loop" in sig.parameters:
         ret["event_loop"] = event_loop
     return ret
