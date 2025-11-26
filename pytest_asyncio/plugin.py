@@ -971,7 +971,6 @@ def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
                 if (
                     asyncio_mode == Mode.STRICT
                     and _is_coroutine_or_asyncgen(func)
-                    and not _is_asyncio_fixture_function(func)
                 ):
                     warnings.warn(
                         PytestDeprecationWarning(
