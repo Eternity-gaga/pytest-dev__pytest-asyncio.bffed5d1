@@ -523,7 +523,7 @@ class Coroutine(PytestAsyncioFunction):
     @staticmethod
     def _can_substitute(item: Function) -> bool:
         func = item.obj
-        return inspect.iscoroutinefunction(func)
+        return inspect.isgeneratorfunction(func)
 
     def runtest(self) -> None:
         self.obj = wrap_in_sync(
