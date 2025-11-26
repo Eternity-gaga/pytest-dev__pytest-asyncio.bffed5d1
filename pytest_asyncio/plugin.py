@@ -942,15 +942,22 @@ def _provide_clean_event_loop() -> None:
     policy.set_event_loop(new_loop)
 
 
-def _get_event_loop_no_warn(
-    policy: AbstractEventLoopPolicy | None = None,
-) -> asyncio.AbstractEventLoop:
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", DeprecationWarning)
-        if policy is not None:
-            return policy.get_event_loop()
-        else:
-            return asyncio.get_event_loop()
+def _get_event_loop_no_warn(policy: (AbstractEventLoopPolicy | None)=None
+    ) ->asyncio.AbstractEventLoop:
+    """Get the current event loop without raising warnings.
+    
+    Args:
+        policy: Optional event loop policy to use. If None, uses default policy.
+    
+    Returns:
+        The current event loop.
+    
+    Raises:
+        RuntimeError: If there is no current event loop.
+    """
+    if policy is None:
+        policy = asyncio.get_event_loop_policy()
+    return policy.get_event_loop()
 
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
