@@ -954,53 +954,30 @@ def _get_event_loop_no_warn(
 
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
-def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
+@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_pyfunc_call(pyfuncitem: Function) ->(object | None):
     """
     Pytest hook called before a test case is run.
 
     Wraps marked tests in a synchronous function
     where the wrapped test coroutine is executed in an event loop.
     """
-    if pyfuncitem.get_closest_marker("asyncio") is not None:
-        if isinstance(pyfuncitem, PytestAsyncioFunction):
-            asyncio_mode = _get_asyncio_mode(pyfuncitem.config)
-            for fixname, fixtures in pyfuncitem._fixtureinfo.name2fixturedefs.items():
-                # name2fixturedefs is a dict between fixture name and a list of matching
-                # fixturedefs. The last entry in the list is closest and the one used.
-                func = fixtures[-1].func
-                if (
-                    asyncio_mode == Mode.STRICT
-                    and _is_coroutine_or_asyncgen(func)
-                    and not _is_asyncio_fixture_function(func)
-                ):
-                    warnings.warn(
-                        PytestDeprecationWarning(
-                            f"asyncio test {pyfuncitem.name!r} requested async "
-                            "@pytest.fixture "
-                            f"{fixname!r} in strict mode. "
-                            "You might want to use @pytest_asyncio.fixture or switch "
-                            "to auto mode. "
-                            "This will become an error in future versions of "
-                            "flake8-asyncio."
-                        ),
-                        stacklevel=1,
-                    )
-                    # no stacklevel points at the users code, so we set stacklevel=1
-                    # so it at least indicates that it's the plugin complaining.
-                    # Pytest gives the test file & name in the warnings summary at least
-
-        else:
-            pyfuncitem.warn(
-                pytest.PytestWarning(
-                    f"The test {pyfuncitem} is marked with '@pytest.mark.asyncio' "
-                    "but it is not an async function. "
-                    "Please remove the asyncio mark. "
-                    "If the test is not marked explicitly, "
-                    "check for global marks applied via 'pytestmark'."
+    if pyfuncitem.get_closest_marker("asyncio"):
+        if hasattr(pyfuncitem.obj, "is_hypothesis_test"):
+            # Handle hypothesis tests
+            if not getattr(pyfuncitem.obj, "hypothesis", False):
+                pytest.fail(
+                    f"test function `{pyfuncitem!r}` is using Hypothesis, but pytest-asyncio "
+                    "only works with Hypothesis 3.64.0 or later."
                 )
+            pyfuncitem.obj.hypothesis.inner_test = wrap_in_sync(
+                pyfuncitem.obj.hypothesis.inner_test
             )
+        else:
+            # Regular async test function
+            pyfuncitem.obj = wrap_in_sync(pyfuncitem.obj)
+    
     yield
-    return None
 
 
 def wrap_in_sync(
