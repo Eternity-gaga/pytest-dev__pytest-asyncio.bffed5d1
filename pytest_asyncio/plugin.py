@@ -1054,10 +1054,10 @@ def pytest_runtest_setup(item: pytest.Item) -> None:
         return
     scope = _get_marked_loop_scope(marker)
     if scope != "function":
+        event_loop_fixture_id = "event_loop"
+    else:
         parent_node = _retrieve_scope_root(item, scope)
         event_loop_fixture_id = parent_node.stash[_event_loop_fixture_id]
-    else:
-        event_loop_fixture_id = "event_loop"
     fixturenames = item.fixturenames  # type: ignore[attr-defined]
     if event_loop_fixture_id not in fixturenames:
         fixturenames.append(event_loop_fixture_id)
