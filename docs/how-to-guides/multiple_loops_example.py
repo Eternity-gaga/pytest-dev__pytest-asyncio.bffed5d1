@@ -16,7 +16,14 @@ class CustomEventLoopPolicy(DefaultEventLoopPolicy):
     ),
 )
 def event_loop_policy(request):
-    return request.param
+    """TODO: Implement this function"""
+    original_policy = asyncio.get_event_loop_policy()
+    policy = request.param
+    asyncio.set_event_loop_policy(policy)
+    try:
+        yield policy
+    finally:
+        asyncio.set_event_loop_policy(original_policy)
 
 
 @pytest.mark.asyncio
