@@ -627,7 +627,7 @@ def pytest_pycollect_makeitem_convert_async_functions_to_subclass(
     hook_result = yield
     try:
         node_or_list_of_nodes: (
-            pytest.Item | pytest.Collector | list[pytest.Item | pytest.Collector] | None
+            pytest.Collector | pytest.Item | list[pytest.Item | pytest.Collector] | None
         ) = hook_result.get_result()
     except BaseException as e:
         hook_result.force_exception(e)
