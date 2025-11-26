@@ -591,9 +591,11 @@ class AsyncHypothesisTest(PytestAsyncioFunction):
             and inspect.iscoroutinefunction(func.hypothesis.inner_test)
         )
 
-    def runtest(self) -> None:
-        self.obj.hypothesis.inner_test = wrap_in_sync(
-            self.obj.hypothesis.inner_test,
+    def runtest(self) ->None:
+        """Run an async test function decorated with @hypothesis.given"""
+        self.obj = wrap_in_sync(
+            # Access the inner test function from the hypothesis decorator
+            self.obj.hypothesis.inner_test,  # type: ignore[has-type]
         )
         super().runtest()
 
