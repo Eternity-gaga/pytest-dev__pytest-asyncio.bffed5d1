@@ -276,19 +276,16 @@ def _synchronize_async_fixture(fixturedef: FixtureDef) -> None:
         _wrap_async_fixture(fixturedef)
 
 
-def _add_kwargs(
-    func: Callable[..., Any],
-    kwargs: dict[str, Any],
-    event_loop: asyncio.AbstractEventLoop,
-    request: FixtureRequest,
-) -> dict[str, Any]:
+def _add_kwargs(func: Callable[..., Any], kwargs: dict[str, Any],
+    event_loop: asyncio.AbstractEventLoop, request: FixtureRequest) ->dict[
+    str, Any]:
+    """Add event_loop and request to kwargs if the function expects them."""
     sig = inspect.signature(func)
-    ret = kwargs.copy()
-    if "request" in sig.parameters:
-        ret["request"] = request
-    if "event_loop" in sig.parameters:
-        ret["event_loop"] = event_loop
-    return ret
+    if 'event_loop' in sig.parameters and 'event_loop' not in kwargs:
+        kwargs['event_loop'] = event_loop
+    if 'request' in sig.parameters and 'request' not in kwargs:
+        kwargs['request'] = request
+    return kwargs
 
 
 def _perhaps_rebind_fixture_func(func: _T, instance: Any | None) -> _T:
