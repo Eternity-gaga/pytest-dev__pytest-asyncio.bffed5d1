@@ -175,7 +175,7 @@ def _make_asyncio_fixture_function(obj: Any, loop_scope: _ScopeName | None) -> N
 
 
 def _is_coroutine_or_asyncgen(obj: Any) -> bool:
-    return inspect.iscoroutinefunction(obj) or inspect.isasyncgenfunction(obj)
+    return inspect.iscoroutinefunction(obj)
 
 
 def _get_asyncio_mode(config: Config) -> Mode:
