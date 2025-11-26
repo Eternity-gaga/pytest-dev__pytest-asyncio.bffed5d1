@@ -143,22 +143,27 @@ def fixture(
 ) -> FixtureFunctionMarker: ...
 
 
-def fixture(
-    fixture_function: FixtureFunction | None = None,
-    loop_scope: _ScopeName | None = None,
-    **kwargs: Any,
-) -> FixtureFunction | FixtureFunctionMarker:
-    if fixture_function is not None:
-        _make_asyncio_fixture_function(fixture_function, loop_scope)
-        return pytest.fixture(fixture_function, **kwargs)
+def fixture(fixture_function: (FixtureFunction | None)=None, loop_scope: (
+    _ScopeName | None)=None, **kwargs: Any) ->(FixtureFunction |
+    FixtureFunctionMarker):
+    """Decorator to mark a fixture function as an asyncio fixture and optionally specify its loop scope.
 
+    Args:
+        fixture_function: The fixture function to decorate
+        loop_scope: The scope for the event loop used by this fixture
+        **kwargs: Additional arguments to pass to pytest.fixture
+
+    Returns:
+        The decorated fixture function or a decorator that will apply the fixture settings
+    """
+    def decorator(f: FixtureFunction) -> FixtureFunction:
+        _make_asyncio_fixture_function(f, loop_scope)
+        return pytest.fixture(f, **kwargs)
+
+    if fixture_function is None:
+        return decorator
     else:
-
-        @functools.wraps(fixture)
-        def inner(fixture_function: FixtureFunction) -> FixtureFunction:
-            return fixture(fixture_function, loop_scope=loop_scope, **kwargs)
-
-        return inner
+        return decorator(fixture_function)
 
 
 def _is_asyncio_fixture_function(obj: Any) -> bool:
