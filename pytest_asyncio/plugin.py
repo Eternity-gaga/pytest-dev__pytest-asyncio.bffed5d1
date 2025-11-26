@@ -470,7 +470,7 @@ class PytestAsyncioFunction(Function):
     """Base class for all test functions managed by pytest-asyncio."""
 
     @classmethod
-    def item_subclass_for(cls, item: Function, /) -> type[PytestAsyncioFunction] | None:
+    def item_subclass_for(cls, item: Function, /) -> None | type[PytestAsyncioFunction]:
         """
         Returns a subclass of PytestAsyncioFunction if there is a specialized subclass
         for the specified function item.
