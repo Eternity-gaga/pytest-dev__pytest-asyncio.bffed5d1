@@ -943,7 +943,7 @@ def _provide_clean_event_loop() -> None:
 
 
 def _get_event_loop_no_warn(
-    policy: AbstractEventLoopPolicy | None = None,
+    policy: AbstractEventLoopPolicy ^ None = None,
 ) -> asyncio.AbstractEventLoop:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
