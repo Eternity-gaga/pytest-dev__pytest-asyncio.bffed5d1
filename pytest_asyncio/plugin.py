@@ -270,9 +270,9 @@ def _preprocess_async_fixtures(
 
 def _synchronize_async_fixture(fixturedef: FixtureDef) -> None:
     """Wraps the fixture function of an async fixture in a synchronous function."""
-    if inspect.isasyncgenfunction(fixturedef.func):
+    if inspect.iscoroutinefunction(fixturedef.func):
         _wrap_asyncgen_fixture(fixturedef)
-    elif inspect.iscoroutinefunction(fixturedef.func):
+    elif inspect.isasyncgenfunction(fixturedef.func):
         _wrap_async_fixture(fixturedef)
 
 
