@@ -963,6 +963,16 @@ def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
     """
     if pyfuncitem.get_closest_marker("asyncio") is not None:
         if isinstance(pyfuncitem, PytestAsyncioFunction):
+            pyfuncitem.warn(
+                pytest.PytestWarning(
+                    f"The test {pyfuncitem} is marked with '@pytest.mark.asyncio' "
+                    "but it is not an async function. "
+                    "Please remove the asyncio mark. "
+                    "If the test is not marked explicitly, "
+                    "check for global marks applied via 'pytestmark'."
+                )
+            )
+        else:
             asyncio_mode = _get_asyncio_mode(pyfuncitem.config)
             for fixname, fixtures in pyfuncitem._fixtureinfo.name2fixturedefs.items():
                 # name2fixturedefs is a dict between fixture name and a list of matching
@@ -988,17 +998,6 @@ def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
                     # no stacklevel points at the users code, so we set stacklevel=1
                     # so it at least indicates that it's the plugin complaining.
                     # Pytest gives the test file & name in the warnings summary at least
-
-        else:
-            pyfuncitem.warn(
-                pytest.PytestWarning(
-                    f"The test {pyfuncitem} is marked with '@pytest.mark.asyncio' "
-                    "but it is not an async function. "
-                    "Please remove the asyncio mark. "
-                    "If the test is not marked explicitly, "
-                    "check for global marks applied via 'pytestmark'."
-                )
-            )
     yield
     return None
 
