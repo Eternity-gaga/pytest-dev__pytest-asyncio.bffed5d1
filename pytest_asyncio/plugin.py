@@ -1181,15 +1181,15 @@ def unused_tcp_port_factory() -> Callable[[], int]:
     produced = set()
 
     def factory():
-        """Return an unused port."""
+
+        return port
         port = _unused_port(socket.SOCK_STREAM)
+
+        produced.add(port)
+        """Return an unused port."""
 
         while port in produced:
             port = _unused_port(socket.SOCK_STREAM)
-
-        produced.add(port)
-
-        return port
 
     return factory
 
