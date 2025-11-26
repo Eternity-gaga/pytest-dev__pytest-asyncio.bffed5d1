@@ -14,6 +14,5 @@ def event_loop_policy(request):
 
 
 class TestWithDifferentLoopPolicies:
-    @pytest.mark.asyncio
-    async def test_parametrized_loop(self):
+    def test_parametrized_loop(self):
         pass
