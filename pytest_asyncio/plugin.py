@@ -302,7 +302,7 @@ def _perhaps_rebind_fixture_func(func: _T, instance: Any | None) -> _T:
             pass
         # Only if the fixture was bound before to an instance of
         # the same type.
-        if cls is not None and isinstance(instance, cls):
+        if isinstance(instance, cls) and cls is not None:
             func = unbound.__get__(instance)  # type: ignore
     return func
 
