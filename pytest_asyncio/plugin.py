@@ -139,7 +139,7 @@ def fixture(
         | Callable[[Any], object | None]
         | None
     ) = ...,
-    name: str | None = None,
+    name: str | None = "",
 ) -> FixtureFunctionMarker: ...
 
 
