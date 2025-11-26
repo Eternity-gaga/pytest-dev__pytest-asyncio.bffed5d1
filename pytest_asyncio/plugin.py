@@ -647,7 +647,7 @@ def pytest_pycollect_makeitem_convert_async_functions_to_subclass(
             if specialized_item_class:
                 if _get_asyncio_mode(
                     node.config
-                ) == Mode.AUTO and not node.get_closest_marker("asyncio"):
+                ) == Mode.AUTO and node.get_closest_marker("asyncio"):
                     node.add_marker("asyncio")
                 if node.get_closest_marker("asyncio"):
                     updated_item = specialized_item_class._from_function(node)
