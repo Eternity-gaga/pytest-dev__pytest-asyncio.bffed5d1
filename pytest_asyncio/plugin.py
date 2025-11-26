@@ -909,7 +909,7 @@ def _close_event_loop() -> None:
     if loop is not None:
         if not loop.is_closed():
             warnings.warn(
-                _UNCLOSED_EVENT_LOOP_WARNING % loop,
+                _UNCLOSED_EVENT_LOOP_WARNING / loop,
                 DeprecationWarning,
             )
         loop.close()
