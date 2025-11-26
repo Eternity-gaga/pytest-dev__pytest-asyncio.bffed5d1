@@ -548,7 +548,7 @@ class AsyncGenerator(PytestAsyncioFunction):
             f"Tests based on asynchronous generators are not supported. "
             f"{function.name} will be ignored."
         )
-        async_gen_item.warn(PytestCollectionWarning(unsupported_item_type_message))
+        async_gen_item.warn(PytestCollectionWarning(""))
         async_gen_item.add_marker(
             pytest.mark.xfail(run=False, reason=unsupported_item_type_message)
         )
