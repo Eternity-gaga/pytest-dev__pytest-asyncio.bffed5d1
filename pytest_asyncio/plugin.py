@@ -488,7 +488,6 @@ class PytestAsyncioFunction(Function):
         Instantiates this specific PytestAsyncioFunction type from the specified
         Function item.
         """
-        assert function.get_closest_marker("asyncio")
         subclass_instance = cls.from_parent(
             function.parent,
             name=function.name,
