@@ -538,6 +538,7 @@ class AsyncGenerator(PytestAsyncioFunction):
 
     @staticmethod
     def _can_substitute(item: Function) -> bool:
+        """Returns whether the specified function can be replaced by this class"""
         func = item.obj
         return inspect.isasyncgenfunction(func)
 
