@@ -1099,23 +1099,39 @@ def _get_marked_loop_scope(asyncio_marker: Mark) -> _ScopeName:
     return scope
 
 
-def _retrieve_scope_root(item: Collector | Item, scope: str) -> Collector:
-    node_type_by_scope = {
-        "class": Class,
-        "module": Module,
-        "package": Package,
-        "session": Session,
-    }
-    scope_root_type = node_type_by_scope[scope]
-    for node in reversed(item.listchain()):
-        if isinstance(node, scope_root_type):
-            assert isinstance(node, pytest.Collector)
-            return node
-    error_message = (
-        f"{item.name} is marked to be run in an event loop with scope {scope}, "
-        f"but is not part of any {scope}."
-    )
-    raise pytest.UsageError(error_message)
+def _retrieve_scope_root(item: (Collector | Item), scope: str) ->Collector:
+    """Find the pytest collector node that serves as the root for the given scope.
+    
+    Args:
+        item: The pytest item or collector to start searching from
+        scope: The scope to search for ("function", "class", "module", "package", or "session")
+    
+    Returns:
+        The collector node that matches the requested scope
+    """
+    if scope == "function":
+        if isinstance(item, Item):
+            return item
+        raise ValueError("Cannot find function scope for collector")
+    
+    node = item
+    while True:
+        if scope == "session":
+            if isinstance(node, Session):
+                return node
+        elif scope == "package":
+            if isinstance(node, Package):
+                return node
+        elif scope == "module":
+            if isinstance(node, Module):
+                return node
+        elif scope == "class":
+            if isinstance(node, Class):
+                return node
+        
+        if node.parent is None:
+            raise ValueError(f"Could not find {scope} scope for {item}")
+        node = node.parent
 
 
 @pytest.fixture
