@@ -542,17 +542,30 @@ class AsyncGenerator(PytestAsyncioFunction):
         return inspect.isasyncgenfunction(func)
 
     @classmethod
-    def _from_function(cls, function: Function, /) -> Function:
-        async_gen_item = super()._from_function(function)
-        unsupported_item_type_message = (
-            f"Tests based on asynchronous generators are not supported. "
-            f"{function.name} will be ignored."
+    def _from_function(cls, function: Function, /) ->Function:
+        """Create an AsyncGenerator test item from a Function item."""
+        assert function.get_closest_marker("asyncio")
+        subclass_instance = cls.from_parent(
+            function.parent,
+            name=function.name,
+            callspec=getattr(function, "callspec", None),
+            callobj=function.obj,
+            fixtureinfo=function._fixtureinfo,
+            keywords=function.keywords,
+            originalname=function.originalname,
         )
-        async_gen_item.warn(PytestCollectionWarning(unsupported_item_type_message))
-        async_gen_item.add_marker(
-            pytest.mark.xfail(run=False, reason=unsupported_item_type_message)
-        )
-        return async_gen_item
+        subclass_instance.own_markers = function.own_markers
+        assert subclass_instance.own_markers == function.own_markers
+        subclassed_function_signature = inspect.signature(subclass_instance.obj)
+        if "event_loop" in subclassed_function_signature.parameters:
+            subclass_instance.warn(
+                PytestDeprecationWarning(
+                    f"{subclass_instance.name} is asynchronous and explicitly "
+                    f'requests the "event_loop" fixture. Asynchronous fixtures and '
+                    f'test functions should use "asyncio.get_running_loop()" instead.'
+                )
+            )
+        return subclass_instance
 
 
 class AsyncStaticMethod(PytestAsyncioFunction):
