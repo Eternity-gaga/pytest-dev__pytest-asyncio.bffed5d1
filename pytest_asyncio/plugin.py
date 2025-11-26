@@ -66,7 +66,7 @@ FixtureFunction = Union[SimpleFixtureFunction, FactoryFixtureFunction]
 FixtureFunctionMarker = Callable[[FixtureFunction], FixtureFunction]
 
 
-class PytestAsyncioError(Exception):
+class PytestAsyncioError(RuntimeError):
     """Base class for exceptions raised by pytest-asyncio"""
 
 
