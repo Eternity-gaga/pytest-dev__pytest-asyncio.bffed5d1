@@ -703,12 +703,9 @@ def pytest_collectstart(collector: pytest.Collector) -> None:
         scope=collector_scope,
         name=event_loop_fixture_id,
     )
-    def scoped_event_loop(
-        *args,  # Function needs to accept "cls" when collected by pytest.Class
-        event_loop_policy,
-    ) -> Iterator[asyncio.AbstractEventLoop]:
-        new_loop_policy = event_loop_policy
-        with _temporary_event_loop_policy(new_loop_policy):
+    def scoped_event_loop(*args, event_loop_policy) -> Iterator[asyncio.AbstractEventLoop]:
+        """Create an instance of the default event loop for each test case with custom scope."""
+        with _temporary_event_loop_policy(event_loop_policy):
             loop = asyncio.new_event_loop()
             loop.__pytest_asyncio = True  # type: ignore[attr-defined]
             asyncio.set_event_loop(loop)
