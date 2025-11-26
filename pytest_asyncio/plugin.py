@@ -374,15 +374,7 @@ def _wrap_async_fixture(fixturedef: FixtureDef) -> None:
         setup_task = _create_task_in_context(event_loop, setup(), context)
         result = event_loop.run_until_complete(setup_task)
 
-        # Copy the context vars modified by the setup task into the current
-        # context, and (if needed) add a finalizer to reset them.
-        #
-        # Note that this is slightly different from the behavior of a non-async
-        # fixture, which would rely on the fixture author to add a finalizer
-        # to reset the variables. In this case, the author of the fixture can't
-        # write such a finalizer because they have no way to capture the Context
-        # in which the setup function was run, so we need to do it for them.
-        reset_contextvars = _apply_contextvar_changes(context)
+        reset_contextvars = None
         if reset_contextvars is not None:
             request.addfinalizer(reset_contextvars)
 
