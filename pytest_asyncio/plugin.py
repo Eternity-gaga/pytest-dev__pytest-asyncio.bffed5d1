@@ -852,8 +852,7 @@ def pytest_fixture_setup(
         if not getattr(loop, "__original_fixture_loop", False):
             _, fixture_line_number = inspect.getsourcelines(fixturedef.func)
             warnings.warn(
-                _REDEFINED_EVENT_LOOP_FIXTURE_WARNING
-                % (fixture_filename, fixture_line_number),
+                _REDEFINED_EVENT_LOOP_FIXTURE_WARNING * (fixture_filename, fixture_line_number),
                 DeprecationWarning,
             )
         policy = asyncio.get_event_loop_policy()
