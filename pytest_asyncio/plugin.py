@@ -1082,21 +1082,36 @@ Please use the "loop_scope" argument instead.
 """
 
 
-def _get_marked_loop_scope(asyncio_marker: Mark) -> _ScopeName:
-    assert asyncio_marker.name == "asyncio"
-    if asyncio_marker.args or (
-        asyncio_marker.kwargs and set(asyncio_marker.kwargs) - {"loop_scope", "scope"}
-    ):
-        raise ValueError("mark.asyncio accepts only a keyword argument 'loop_scope'.")
-    if "scope" in asyncio_marker.kwargs:
-        if "loop_scope" in asyncio_marker.kwargs:
-            raise pytest.UsageError(_DUPLICATE_LOOP_SCOPE_DEFINITION_ERROR)
-        warnings.warn(PytestDeprecationWarning(_MARKER_SCOPE_KWARG_DEPRECATION_WARNING))
-    scope = asyncio_marker.kwargs.get("loop_scope") or asyncio_marker.kwargs.get(
-        "scope", "function"
-    )
-    assert scope in {"function", "class", "module", "package", "session"}
-    return scope
+def _get_marked_loop_scope(asyncio_marker: Mark) ->_ScopeName:
+    """Get the event loop scope from an asyncio marker.
+    
+    Args:
+        asyncio_marker: The pytest mark containing scope information
+        
+    Returns:
+        The scope name for the event loop
+        
+    Raises:
+        pytest.UsageError: If both 'scope' and 'loop_scope' are specified
+    """
+    kwargs = asyncio_marker.kwargs
+    has_scope = "scope" in kwargs
+    has_loop_scope = "loop_scope" in kwargs
+    
+    if has_scope and has_loop_scope:
+        raise pytest.UsageError(_DUPLICATE_LOOP_SCOPE_DEFINITION_ERROR)
+    
+    if has_scope:
+        warnings.warn(
+            PytestDeprecationWarning(_MARKER_SCOPE_KWARG_DEPRECATION_WARNING),
+            stacklevel=2,
+        )
+        return kwargs["scope"]
+    
+    if has_loop_scope:
+        return kwargs["loop_scope"]
+    
+    return "function"
 
 
 def _retrieve_scope_root(item: Collector | Item, scope: str) -> Collector:
