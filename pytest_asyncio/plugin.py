@@ -87,25 +87,27 @@ both pytest-asyncio and pytest-trio are used in the same project)
 """
 
 
-def pytest_addoption(parser: Parser, pluginmanager: PytestPluginManager) -> None:
-    group = parser.getgroup("asyncio")
-    group.addoption(
-        "--asyncio-mode",
-        dest="asyncio_mode",
-        default=None,
-        metavar="MODE",
-        help=ASYNCIO_MODE_HELP,
-    )
+def pytest_addoption(parser: Parser, pluginmanager: PytestPluginManager
+    ) ->None:
+    """Register pytest-asyncio options."""
     parser.addini(
         "asyncio_mode",
-        help="default value for --asyncio-mode",
-        default="strict",
+        default="auto",
+        help=f"Default asyncio mode. {ASYNCIO_MODE_HELP}",
     )
     parser.addini(
         "asyncio_default_fixture_loop_scope",
-        type="string",
-        help="default scope of the asyncio event loop used to execute async fixtures",
+        default="",
+        help="Default event loop scope for async fixtures",
+    )
+    group = parser.getgroup("asyncio", "asyncio")
+    group.addoption(
+        "--asyncio-mode",
+        dest="asyncio_mode",
+        metavar="MODE",
         default=None,
+        choices=[mode.value for mode in Mode],
+        help=f"Set the asyncio mode. {ASYNCIO_MODE_HELP}",
     )
 
 
