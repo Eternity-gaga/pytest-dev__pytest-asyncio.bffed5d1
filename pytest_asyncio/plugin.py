@@ -179,16 +179,13 @@ def _is_coroutine_or_asyncgen(obj: Any) -> bool:
 
 
 def _get_asyncio_mode(config: Config) -> Mode:
-    val = config.getoption("asyncio_mode")
-    if val is None:
-        val = config.getini("asyncio_mode")
-    try:
-        return Mode(val)
-    except ValueError as e:
-        modes = ", ".join(m.value for m in Mode)
-        raise pytest.UsageError(
-            f"{val!r} is not a valid asyncio_mode. Valid modes: {modes}."
-        ) from e
+    """Get the asyncio mode from pytest configuration.
+    
+    Returns:
+        Mode: The asyncio mode (AUTO or STRICT)
+    """
+    mode = config.getoption("asyncio_mode") or config.getini("asyncio_mode")
+    return Mode(mode.lower())
 
 
 _DEFAULT_FIXTURE_LOOP_SCOPE_UNSET = """\
